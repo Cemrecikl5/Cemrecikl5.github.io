@@ -1,7 +1,7 @@
-(()=>{"use strict";const base="../../assets/seraphine-cursors/",lab=document.getElementById("cursor-lab"),stage=document.getElementById("lab-playground"),select=document.getElementById("lab-role"),status=document.getElementById("lab-state"),ghost=document.getElementById("lab-ghost"),input=document.getElementById("lab-input"),data=JSON.parse(document.getElementById("cursor-data").textContent);
+(()=>{"use strict";const base="../../assets/seraphine-v11-cursors/",lab=document.getElementById("cursor-lab"),stage=document.getElementById("lab-playground"),select=document.getElementById("lab-role"),status=document.getElementById("lab-state"),ghost=document.getElementById("lab-ghost"),input=document.getElementById("lab-input"),data=JSON.parse(document.getElementById("cursor-data").textContent);
 let inside=false,role="Arrow",mode="normal",current="",last=performance.now(),typed=false,nudged=false,x=0,y=0,timer=0,typingTimer=0,mouseTarget=null;const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function show(name,label){if(current===name)return;const m=data[name];if(!m)return;current=name;ghost.src=base+name+(reduced?".png":".webp");ghost.style.left=(x-m.x*1.25)+"px";ghost.style.top=(y-m.y*1.25)+"px";status.textContent=label;}
-function position(e){x=e.clientX;y=e.clientY;const m=data[current]||data.Arrow;ghost.style.left=(x-m.x*1.25)+"px";ghost.style.top=(y-m.y*1.25)+"px";}
+function show(name,label){if(current===name)return;const m=data[name];if(!m)return;current=name;ghost.src=base+name+(reduced?".png":".webp");ghost.style.left=(x-m.x*.9375)+"px";ghost.style.top=(y-m.y*.9375)+"px";status.textContent=label;}
+function position(e){x=e.clientX;y=e.clientY;const m=data[current]||data.Arrow;ghost.style.left=(x-m.x*.9375)+"px";ghost.style.top=(y-m.y*.9375)+"px";}
 const labels={normal:"Hazır",typing:"Yazıyor",practice:"Sahne provası",enter:"Uykuya geçiyor",sleep:"Uyuyor · Zzz",wake:"Uyanıyor",nudge:"Yazı molası"};
 function visual(name,label){show(name,label||labels[mode]);}
 function cancel(){clearTimeout(timer);clearTimeout(typingTimer);}
