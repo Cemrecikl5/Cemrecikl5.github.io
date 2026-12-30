@@ -7,3 +7,6 @@
 @media(max-width:580px){.version-buttons a{gap:6px;padding:6px}.version-buttons img{width:36px;height:36px}.version-buttons small{font-size:10px}}
 
 .latest-seraphine .demo-stage{background:radial-gradient(ellipse at 53% 47%,#b15ac05e,transparent 60%),linear-gradient(135deg,#30213c,#1e1934)}.latest-seraphine .tag{color:#ffc4ef;border-color:#a970ac;background:#4f2e65}.sera-card .project-art{background:radial-gradient(ellipse,#9862b85d,#291d3d)}.sera-card .project-art .inner{background:#f8e4fb;border-color:#e5b4ef}.sera-card:hover{border-color:#d69be2}
+
+.latest-kda .demo-stage,.kda-card .project-art{background:radial-gradient(ellipse at 53% 47%,#508ad76a,transparent 60%),linear-gradient(135deg,#1b2349,#22234c)}.latest-kda .tag{color:#bcefff;border-color:#7c9dce;background:#324a79}.kda-card .project-art .inner{background:#dce6ff;border-color:#b6b6eb}.latest-kda .sprite{width:210px;height:210px}
+@media(max-width:580px){.latest-kda .sprite{width:150px;height:150px}}
