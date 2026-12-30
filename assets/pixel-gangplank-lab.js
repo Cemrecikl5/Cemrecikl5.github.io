@@ -1,4 +1,4 @@
-(()=>{"use strict";const base="../../assets/pixel-gangplank-v11-cursors/",lab=document.getElementById("cursor-lab"),stage=document.getElementById("lab-playground"),select=document.getElementById("lab-role"),status=document.getElementById("lab-state"),ghost=document.getElementById("lab-ghost"),input=document.getElementById("lab-input"),data=JSON.parse(document.getElementById("cursor-data").textContent);
+(()=>{"use strict";const base="../../assets/pixel-gangplank-v12-cursors/",lab=document.getElementById("cursor-lab"),stage=document.getElementById("lab-playground"),select=document.getElementById("lab-role"),status=document.getElementById("lab-state"),ghost=document.getElementById("lab-ghost"),input=document.getElementById("lab-input"),data=JSON.parse(document.getElementById("cursor-data").textContent);
 let inside=false,role="Arrow",mode="normal",current="",last=performance.now(),typed=false,nudged=false,x=0,y=0,timer=0,typingTimer=0,mouseTarget=null;const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function show(name,label){if(current===name)return;const m=data[name];if(!m)return;current=name;ghost.src=base+name+(reduced?".png":".webp");ghost.style.left=(x-m.x*.9375)+"px";ghost.style.top=(y-m.y*.9375)+"px";status.textContent=label;}
 function position(e){x=e.clientX;y=e.clientY;const m=data[current]||data.Arrow;ghost.style.left=(x-m.x*.9375)+"px";ghost.style.top=(y-m.y*.9375)+"px";}
@@ -6,15 +6,15 @@ const labels={normal:"Hazır",typing:"Yazıyor",practice:"E · Fıçı patlamas�
 function visual(name,label){show(name,label||labels[mode]);}
 function cancel(){clearTimeout(timer);clearTimeout(typingTimer);}
 function later(ms,fn){clearTimeout(timer);timer=setTimeout(()=>{if(inside||document.activeElement===input)fn()},ms);}
-function normal(){mode="normal";visual(role,select.options[select.selectedIndex].textContent==="Otomatik"?labels.normal:select.options[select.selectedIndex].textContent);}
+function normal(){mode="normal";visual(role,select.options[select.selectedIndex].textContent==="Otomatik"?(role==="Arrow_Hover"?"Alevli hover":role==="Hand"?"Bağlantı":labels.normal):select.options[select.selectedIndex].textContent);}
 function enter(){mode="enter";visual("Arrow_Enter");later(data.Arrow_Enter.ms,()=>{mode="sleep";visual("Arrow_Sleep");later(180000+Math.random()*180000,()=>{mode="practice";visual("Arrow_RarePractice","R · Top yağmuru");later(data.Arrow_RarePractice.ms,enter)})});}
 function practice(){mode="practice";visual("Arrow_Practice");later(data.Arrow_Practice.ms,enter);}
 function wake(){mode="wake";visual("Arrow_Wake");later(data.Arrow_Wake.ms,normal);}
 function activity(e,newRole){if(e&&"clientX" in e)position(e);last=performance.now();nudged=false;cancel();if(newRole&&role!==newRole){role=newRole;typed=false;}if(mode==="sleep"||mode==="enter"||mode==="practice"||mode==="nudge"){wake()}else if(mode!=="typing"||role!=="IBeam"){normal()}}
-function targetRole(e){return select.value==="auto"?(e.target.closest("[data-lab-role]")?.dataset.labRole||"Arrow"):select.value;}
+function targetRole(e){const r=select.value==="auto"?(e.target.closest("[data-lab-role]")?.dataset.labRole||"Arrow"):select.value;return r==="Arrow"&&(e.buttons&1)?"Arrow_Hover":r;}
 function activate(e){if(e.pointerType==="touch")return;inside=true;stage.classList.add("custom");ghost.classList.add("visible");mouseTarget=e.target;activity(e,targetRole(e));}
 stage.addEventListener("pointerenter",activate);stage.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;if(!inside)activate(e);else{const r=targetRole(e);if(e.movementX||e.movementY||r!==role){mouseTarget=e.target;activity(e,r)}else position(e)}});
-stage.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")activity(e,targetRole(e));});
+stage.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")activity(e,targetRole(e));});stage.addEventListener("pointerup",e=>{if(e.pointerType!=="touch"&&inside)activity(e,targetRole(e));});
 stage.addEventListener("pointerleave",()=>{inside=false;stage.classList.remove("custom");ghost.classList.remove("visible");cancel();mode="normal";current="";status.textContent="Alanı dene";});
 select.addEventListener("change",()=>{role=select.value==="auto"?"Arrow":select.value;typed=false;cancel();mode="normal";current="";normal();last=performance.now();});
 input.addEventListener("keydown",()=>{last=performance.now();nudged=false;typed=true;cancel();role="IBeam";mode="typing";visual("IBeam_Typing");typingTimer=setTimeout(()=>{if(mode==="typing"){mode="normal";visual("IBeam","Yazmaya hazır")}},650);});
