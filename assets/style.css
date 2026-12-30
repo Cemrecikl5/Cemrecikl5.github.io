@@ -10,3 +10,5 @@
 
 .latest-kda .demo-stage,.kda-card .project-art{background:radial-gradient(ellipse at 53% 47%,#508ad76a,transparent 60%),linear-gradient(135deg,#1b2349,#22234c)}.latest-kda .tag{color:#bcefff;border-color:#7c9dce;background:#324a79}.kda-card .project-art .inner{background:#dce6ff;border-color:#b6b6eb}.latest-kda .sprite{width:210px;height:210px}
 @media(max-width:580px){.latest-kda .sprite{width:150px;height:150px}}
+
+.latest-gang .demo-stage,.gang-card .project-art{background:radial-gradient(ellipse,#926c3c55,transparent 66%),linear-gradient(135deg,#263a43,#18262d)}.latest-gang .tag{color:#ffe0a5;border-color:#a68755;background:#584a34}.gang-card .project-art .inner{background:#273b45;border-color:#a68755}.gang-card:hover,.latest-gang:hover{border-color:#e2b16d}
