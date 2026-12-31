@@ -12,3 +12,5 @@
 @media(max-width:580px){.latest-kda .sprite{width:150px;height:150px}}
 
 .latest-gang .demo-stage,.gang-card .project-art{background:radial-gradient(ellipse,#926c3c55,transparent 66%),linear-gradient(135deg,#263a43,#18262d)}.latest-gang .tag{color:#ffe0a5;border-color:#a68755;background:#584a34}.gang-card .project-art .inner{background:#273b45;border-color:#a68755}.gang-card:hover,.latest-gang:hover{border-color:#e2b16d}
+
+.latest-poppy .demo-stage,.poppy-card .project-art{background:radial-gradient(ellipse,#c59a4e66,transparent 64%),linear-gradient(135deg,#345671,#162b43)}.latest-poppy .tag{color:#ffe5a2;border-color:#c0a368;background:#514630}.poppy-card .project-art .inner{background:#28465e;border-color:#be9b5e}.poppy-card:hover,.latest-poppy:hover{border-color:#f3d385}.latest-poppy .sprite{image-rendering:auto}
