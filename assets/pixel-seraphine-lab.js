@@ -24,4 +24,60 @@ document.querySelectorAll("[data-pose-role]").forEach(b=>b.addEventListener("cli
 stage.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.labRole==="Wait"){status.textContent="Yükleme deneniyor";}else if(b.dataset.labRole==="Hand")status.textContent="Tıklama başarılı";}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();inside=false;stage.classList.remove("custom");ghost.classList.remove("visible");mode="normal";current="";}});
 normal();status.textContent="Alanı dene";
+const pixelArtStyle=true;
+
+// Independent resolution preview: the displayed cursor footprint remains unchanged.
+// ImageDecoder is optional. The ordinary animated image is retained when unsupported.
+const pixelSelect=document.getElementById("lab-pixel-size"),pixelCanvas=document.getElementById("lab-pixel-canvas"),pixelStatus=document.getElementById("lab-pixel-status");
+const ctx=pixelCanvas.getContext("2d");
+let pixelKey="",pixelStart=0,pixelFrames=[],pixelLoading=false,pixelGeneration=0,pixelFailed=false,pixelAbort=null,lastFrame=-1,lastRes=0;
+function disposeFrames(){for(const f of pixelFrames){try{f.close()}catch{}}pixelFrames=[]}
+function pixelHide(){pixelCanvas.classList.remove("visible");ghost.style.visibility="";lastFrame=-1}
+function pixelStop(){pixelGeneration++;if(pixelAbort)pixelAbort.abort();pixelAbort=null;pixelKey="";pixelLoading=false;pixelFailed=false;disposeFrames();pixelHide()}
+async function pixelLoad(name){
+ const gen=++pixelGeneration;if(pixelAbort)pixelAbort.abort();pixelAbort=new AbortController();
+ disposeFrames();pixelKey=name;pixelLoading=true;pixelFailed=false;lastFrame=-1;pixelStart=performance.now();
+ let decoder=null,local=[];
+ try{
+  const r=await fetch(base+name+".webp",{signal:pixelAbort.signal});if(!r.ok)throw Error("image");
+  const buffer=await r.arrayBuffer();if(gen!==pixelGeneration)return;
+  decoder=new ImageDecoder({data:buffer,type:"image/webp",preferAnimation:true});await decoder.tracks.ready;
+  const count=decoder.tracks.selectedTrack?.frameCount||1;
+  for(let k=0;k<count;k++){
+   const f=await decoder.decode({frameIndex:k,completeFramesOnly:true});
+   if(gen!==pixelGeneration){f.image.close();return}
+   local.push(f.image);
+  }
+  if(gen!==pixelGeneration)return;
+  pixelFrames=local;local=[];pixelLoading=false;pixelStart=performance.now();
+ }catch(e){
+  if(gen===pixelGeneration){pixelFailed=true;pixelLoading=false;pixelStatus.textContent="Bu tarayıcıda çözünürlük önizlemesi sınırlı; Windows paketinde çalışır.";pixelHide()}
+ }finally{for(const f of local)try{f.close()}catch{};if(decoder)try{decoder.close()}catch{}}
+}
+function pixelTick(now){
+ const resolution=Number(pixelSelect.value),display=Number(demoSize.value);
+ ghost.style.imageRendering=(pixelArtStyle||display>resolution)?"pixelated":"auto";
+ if(!inside||document.hidden||resolution===demoNative){if(pixelKey)pixelStop();else pixelHide();requestAnimationFrame(pixelTick);return}
+ if(!reduced&&typeof ImageDecoder==="undefined"){pixelStatus.textContent="Bu tarayıcı animasyon çözünürlüğünü değiştiremiyor; Windows paketinde çalışır.";pixelHide();requestAnimationFrame(pixelTick);return}
+ if(!reduced&&pixelKey!==current&&current){pixelLoad(current)}
+ if(!pixelFailed&&((reduced&&ghost.complete&&ghost.naturalWidth)||(pixelFrames.length>0&&pixelKey===current))){
+  const frameIndex=reduced?0:Math.floor(((now-pixelStart)%Math.max(1,data[current].ms))/Math.max(1,data[current].ms)*pixelFrames.length);
+  const f=reduced?ghost:pixelFrames[Math.min(pixelFrames.length-1,frameIndex)];
+  if(lastRes!==resolution){pixelCanvas.width=resolution;pixelCanvas.height=resolution;lastRes=resolution;lastFrame=-1}
+  if(lastFrame!==frameIndex||reduced&&pixelKey!==current){
+   ctx.clearRect(0,0,resolution,resolution);ctx.imageSmoothingEnabled=!pixelArtStyle;ctx.imageSmoothingQuality="high";ctx.drawImage(f,0,0,resolution,resolution);lastFrame=frameIndex; if(reduced)pixelKey=current
+  }
+  pixelCanvas.style.width=display+"px";pixelCanvas.style.height=display+"px";pixelCanvas.style.left=ghost.style.left;pixelCanvas.style.top=ghost.style.top;
+  pixelCanvas.style.imageRendering=(display>resolution||pixelArtStyle)?"pixelated":"auto";
+  ghost.style.visibility="hidden";pixelCanvas.classList.add("visible");pixelStatus.textContent=display+" px ekran • "+resolution+" px çizim";
+ }else pixelHide();
+ requestAnimationFrame(pixelTick);
+}
+pixelSelect.addEventListener("change",()=>{pixelFailed=false;lastFrame=-1;pixelStatus.textContent=demoSize.value+" px ekran • "+pixelSelect.value+" px çizim";if(Number(pixelSelect.value)===demoNative)pixelStop()});
+demoSize.addEventListener("change",()=>{pixelStatus.textContent=demoSize.value+" px ekran • "+pixelSelect.value+" px çizim"});
+document.getElementById("lab-reset").addEventListener("click",()=>{pixelSelect.value=demoNative;pixelStatus.textContent=demoNative+" px ekran • "+demoNative+" px çizim";pixelStop()});
+stage.addEventListener("pointerleave",pixelStop);
+requestAnimationFrame(pixelTick);
+
+
 })();
